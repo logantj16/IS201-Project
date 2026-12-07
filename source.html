@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HTML Source</title>
+    <style>
+        body { margin: 1.5rem; font-family: system-ui, sans-serif; }
+        pre { overflow: auto; padding: 1rem; background: #f3f5f7; }
+    </style>
+</head>
+<body>
+    <h1 id="heading">HTML Source</h1>
+    <a id="download" hidden download>Download HTML</a>
+    <pre><code id="source">Loading source…</code></pre>
+    <script>
+        const pages = ["Resume.html", "AboutMe.html", "Contact.html", "post.html", "Home.html"];
+        const page = new URLSearchParams(location.search).get("page");
+        const source = document.querySelector("#source");
+
+        async function showSource() {
+            if (!pages.includes(page)) {
+                source.textContent = "Choose HTML Source from the footer of a page.";
+                return;
+            }
+
+            document.querySelector("#heading").textContent = page + " · HTML Source";
+            const download = document.querySelector("#download");
+            download.href = page;
+            download.hidden = false;
+
+            try {
+                const response = await fetch(page, { cache: "no-cache" });
+                if (!response.ok) throw new Error("Source unavailable");
+                source.textContent = await response.text();
+            } catch {
+                source.textContent = location.protocol === "file:"
+                    ? "Open the site through a local web server to view the source here, or use Download HTML."
+                    : "The source couldn’t be loaded. Try refreshing or use Download HTML.";
+            }
+        }
+
+        showSource();
+    </script>
+</body>
+</html>

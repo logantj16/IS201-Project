@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Higher or Lower</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --cyan: #69f8eb;
+            --pink: #ff85cf;
+            --yellow: #ffe471;
+            --ink: #200d33;
+            font: 600 clamp(1.05rem, 2.8vw, 1.25rem)/1.45 "Trebuchet MS", system-ui, sans-serif;
+            color: #fcf4ff;
+            background: #120b25;
+        }
+
+        body {
+            min-height: 100vh;
+            box-sizing: border-box;
+            margin: 0;
+            padding: clamp(1.5rem, 6vw, 5rem) 1rem;
+            background:
+                radial-gradient(ellipse at top right, #751f67 0%, transparent 52%),
+                radial-gradient(ellipse at bottom left, #144c74 0%, transparent 55%),
+                repeating-linear-gradient(125deg, #17102c 0 20px, #1d1237 20px 40px);
+        }
+
+        main {
+            max-width: 41rem;
+            margin: auto;
+            padding: clamp(1rem, 5vw, 2.75rem);
+            border: 4px solid transparent;
+            border-radius: 1.75rem;
+            background:
+                linear-gradient(155deg, #30164f, #160d2b 64%) padding-box,
+                linear-gradient(135deg, var(--cyan), #b39bff 34%, var(--pink) 68%, var(--yellow)) border-box;
+            box-shadow: 0 0 32px #ea55c04d, 0 1.5rem 4rem #0e061dcc;
+        }
+
+        h1, h2, p {
+            margin: 0;
+        }
+
+        h1, h2, output, .high-score-banner {
+            font-family: "Arial Black", "Trebuchet MS", system-ui, sans-serif;
+            font-weight: 900;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 7.8vw, 4.1rem);
+            line-height: 1;
+            letter-spacing: -0.035em;
+            text-transform: uppercase;
+            color: var(--yellow);
+            text-shadow: 0.065em 0.065em #962764;
+        }
+
+        p {
+            margin-top: 0.85rem;
+        }
+
+        output {
+            display: grid;
+            place-items: center;
+            min-height: clamp(8rem, 25vw, 14rem);
+            margin: 1.5rem 0 1.15rem;
+            border: 2px solid var(--cyan);
+            border-radius: 1.1rem;
+            background: radial-gradient(ellipse at center, #243e61, #100c27 75%);
+            box-shadow: inset 0 0 1.25rem #69f8eb33, 0 0 0.9rem #69f8eb35;
+            color: var(--cyan);
+            text-shadow: 0 0 0.25em #69f8eb80;
+            font-size: clamp(3.75rem, 14vw, 8rem);
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        button {
+            --button-color: var(--yellow);
+            --button-shadow: #a86421;
+            width: 100%;
+            padding: 0.85rem 0.65rem;
+            border: 2px solid var(--button-color);
+            border-radius: 0.7rem;
+            color: var(--ink);
+            background: var(--button-color);
+            box-shadow: 0 0.24rem 0 var(--button-shadow);
+            font: inherit;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) {
+            filter: brightness(1.12);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0.15rem);
+        }
+
+        button:focus-visible {
+            outline: 3px solid white;
+            outline-offset: 4px;
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: default;
+        }
+
+        .guess-buttons {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 0.9rem;
+        }
+
+        #higher {
+            --button-color: var(--cyan);
+            --button-shadow: #268475;
+        }
+
+        #lower {
+            --button-color: var(--pink);
+            --button-shadow: #93265f;
+        }
+
+        .guess-label {
+            padding: 0.08em 0.35em;
+            border-radius: 0.3em;
+            color: var(--ink);
+            font-weight: 900;
+        }
+
+        .guess-label-higher {
+            background: var(--cyan);
+        }
+
+        .guess-label-lower {
+            background: var(--pink);
+        }
+
+        #restart {
+            --button-color: #c6a8ff;
+            --button-shadow: #7851bd;
+            margin-top: 0.9rem;
+        }
+
+        #score {
+            color: var(--yellow);
+            font-size: 1.3em;
+        }
+
+        section {
+            margin-top: 1.65rem;
+            padding: clamp(0.8rem, 4vw, 1.35rem);
+            border: 2px solid #ad89fa;
+            border-radius: 1.1rem;
+            background: #261441;
+        }
+
+        h2 {
+            color: var(--yellow);
+            font-size: clamp(1.35rem, 5vw, 2rem);
+            line-height: 1.15;
+        }
+
+        .scores-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .clear-scores {
+            width: auto;
+            padding: 0.4rem 0.7rem;
+            border-color: #bb9bff;
+            background: #35225a;
+            color: #f6ebff;
+            box-shadow: none;
+            font-size: 0.9rem;
+        }
+
+        ol {
+            margin-bottom: 0;
+            padding-left: 2rem;
+        }
+
+        li {
+            margin-bottom: 0.35rem;
+            padding: 0.25rem 0.65rem;
+            border-inline-start: 3px solid #ad89fa;
+            background: #160d2b;
+            font-variant-numeric: tabular-nums;
+        }
+
+        li:first-child {
+            border-color: var(--yellow);
+        }
+
+        .score-medal {
+            margin-inline-end: 0.4rem;
+        }
+
+        .high-score-banner {
+            margin-top: 1rem;
+            padding: 0.9rem 0.6rem;
+            border: 3px solid var(--yellow);
+            border-radius: 0.85rem;
+            background: linear-gradient(110deg, var(--yellow), var(--pink), #c6a8ff);
+            box-shadow: 0 0 1.1rem #ff85cf80;
+            color: var(--ink);
+            text-align: center;
+            font-size: clamp(1.2rem, 5.5vw, 2rem);
+        }
+
+        .game-footer {
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        .home-link {
+            display: inline-block;
+            padding: 0.55rem 1rem;
+            border: 2px solid var(--cyan);
+            border-radius: 0.7rem;
+            color: var(--cyan);
+            font-weight: 900;
+            text-decoration: none;
+        }
+
+        .home-link:hover,
+        .home-link:focus-visible {
+            background: var(--cyan);
+            color: var(--ink);
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Higher or Lower</h1>
+        <output id="result" aria-label="Latest number" aria-live="polite">—</output>
+        <button id="generate" type="button">Generate a number</button>
+        <div class="guess-buttons" role="group" aria-label="Guess the next number">
+            <button id="higher" type="button" disabled>Higher</button>
+            <button id="lower" type="button" disabled>Lower</button>
+        </div>
+        <button id="restart" type="button" hidden>Restart game</button>
+        <div role="status">
+            <p id="guess-feedback">Generate a number to start guessing.</p>
+            <p>Correct guesses: <strong id="score">0</strong></p>
+            <p id="high-score-banner" class="high-score-banner" hidden>
+                <span aria-hidden="true">🎉</span> NEW HIGH SCORE! <span aria-hidden="true">🏆</span>
+            </p>
+        </div>
+
+        <section aria-labelledby="scores-heading">
+            <div class="scores-header">
+                <h2 id="scores-heading"><span aria-hidden="true">🏆</span> High scores</h2>
+                <button id="clear-scores" class="clear-scores" type="button" disabled>Clear scores</button>
+            </div>
+            <p id="empty-scores">Finish a round with a correct guess to set a high score.</p>
+            <ol id="high-scores" hidden></ol>
+        </section>
+        <footer class="game-footer">
+            <a class="home-link" href="Home.html">Home Page</a>
+        </footer>
+    </main>
+
+    <script>
+        const result = document.querySelector("#result");
+        const initialResult = result.textContent;
+        const scoreList = document.querySelector("#high-scores");
+        const emptyScores = document.querySelector("#empty-scores");
+        const generateButton = document.querySelector("#generate");
+        const restartButton = document.querySelector("#restart");
+        const clearButton = document.querySelector("#clear-scores");
+        const higherButton = document.querySelector("#higher");
+        const lowerButton = document.querySelector("#lower");
+        const feedback = document.querySelector("#guess-feedback");
+        const initialFeedback = feedback.textContent;
+        const score = document.querySelector("#score");
+        const highScoreBanner = document.querySelector("#high-score-banner");
+        let currentNumber = null;
+        let correctGuesses = 0;
+        const scoreStorageKey = "higher-lower-high-scores";
+        const scoreLimit = 5;
+        const medals = ["🥇", "🥈", "🥉"];
+        let highScores = loadHighScores();
+
+        function rankScores(scores) {
+            return scores.filter(value => Number.isSafeInteger(value) && value > 0)
+                .sort((a, b) => b - a)
+                .slice(0, scoreLimit);
+        }
+
+        function loadHighScores() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(scoreStorageKey));
+                return Array.isArray(saved) ? rankScores(saved) : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function renderHighScores() {
+            scoreList.replaceChildren();
+            for (const [index, highScore] of highScores.entries()) {
+                const entry = document.createElement("li");
+                if (medals[index]) {
+                    const medal = document.createElement("span");
+                    medal.className = "score-medal";
+                    medal.setAttribute("aria-hidden", "true");
+                    medal.textContent = medals[index];
+                    entry.append(medal);
+                }
+                entry.append(String(highScore));
+                scoreList.append(entry);
+            }
+            const hasScores = highScores.length > 0;
+            scoreList.hidden = !hasScores;
+            emptyScores.hidden = hasScores;
+            clearButton.disabled = !hasScores;
+        }
+
+        function saveHighScores() {
+            try {
+                localStorage.setItem(scoreStorageKey, JSON.stringify(highScores));
+            } catch {
+                // Scores remain available for this page visit if storage is blocked.
+            }
+            renderHighScores();
+        }
+
+        renderHighScores();
+
+        function drawNumber() {
+            const number = Math.floor(Math.random() * 1001);
+            higherButton.disabled = false;
+            lowerButton.disabled = false;
+            result.textContent = number;
+            currentNumber = number;
+        }
+
+        function guess(direction) {
+            const previousNumber = currentNumber;
+            drawNumber();
+            const change = currentNumber - previousNumber;
+
+            if (change === 0) {
+                feedback.textContent = "Tie! Your score stays the same.";
+            } else if (Math.sign(change) === direction) {
+                correctGuesses += 1;
+                score.textContent = correctGuesses;
+                feedback.textContent = "Correct!";
+            } else {
+                const directionLabel = change > 0 ? "higher" : "lower";
+                feedback.textContent = `Game over! The next number was ${directionLabel}.`;
+                highScoreBanner.hidden = correctGuesses <= (highScores[0] ?? 0);
+                if (correctGuesses > 0) {
+                    highScores = rankScores([...highScores, correctGuesses]);
+                    saveHighScores();
+                }
+                generateButton.disabled = true;
+                higherButton.disabled = true;
+                lowerButton.disabled = true;
+                restartButton.hidden = false;
+                restartButton.focus();
+            }
+        }
+
+        function startRound() {
+            drawNumber();
+            feedback.innerHTML = 'Will the next number be <span class="guess-label guess-label-higher">higher</span> or <span class="guess-label guess-label-lower">lower</span>?';
+        }
+
+        generateButton.addEventListener("click", startRound);
+        higherButton.addEventListener("click", () => guess(1));
+        lowerButton.addEventListener("click", () => guess(-1));
+
+        function resetRound() {
+            highScoreBanner.hidden = true;
+            result.textContent = initialResult;
+            currentNumber = null;
+            higherButton.disabled = true;
+            lowerButton.disabled = true;
+            correctGuesses = 0;
+            score.textContent = correctGuesses;
+        }
+
+        clearButton.addEventListener("click", () => {
+            highScores = [];
+            highScoreBanner.hidden = true;
+            saveHighScores();
+            (generateButton.disabled ? restartButton : generateButton).focus();
+        });
+
+        restartButton.addEventListener("click", () => {
+            resetRound();
+            generateButton.disabled = false;
+            restartButton.hidden = true;
+            feedback.textContent = initialFeedback;
+            generateButton.focus();
+        });
+    </script>
+</body>
+</html>
